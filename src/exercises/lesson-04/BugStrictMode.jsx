@@ -1,15 +1,16 @@
-// TOPIC: StrictMode Effects and Cleanup
-// TASK: Notice how the count increments incorrectly based on the `setInterval` logic. Fix the useEffect so that the counter increments correctly.
-
 import { useEffect, useState } from 'react';
 
 export default function BugStrictMode() {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    setInterval(() => {
-      setCount((c) => c + 1);
+    const intervalId = setInterval(() => {
+      setCount((previousCount) => previousCount + 1);
     }, 1000);
+
+    return () => {
+      clearInterval(intervalId);
+    };
   }, []);
 
   return (
@@ -20,4 +21,8 @@ export default function BugStrictMode() {
   );
 }
 
-// Write your explanation of how StrictMode helps us catch this bug
+// Explanation:
+// StrictMode runs effect setup and cleanup an extra time during development.
+// The original effect created an interval but never cleared it, so multiple
+// intervals could run at the same time.
+// Returning a cleanup function clears the old interval before another starts.
