@@ -1,20 +1,10 @@
-// src/exercises/lesson-03/BugMutatedState.jsx
-
-/*
-  BUG #2 — State Issue
-
-  This component displays a count and updates it when the button is clicked.
-  However, the way the count is being changed causes the component to behave
-  incorrectly.
-*/
-
 import { useState } from 'react';
+
 export default function BugMutatedState() {
-  let [count, setCount] = useState(0);
+  const [count, setCount] = useState(0);
 
   function handleAdd() {
-    count++;
-    setCount(count);
+    setCount((previousCount) => previousCount + 1);
   }
 
   return (
@@ -26,4 +16,7 @@ export default function BugMutatedState() {
 }
 
 // Explanation:
-// (Write your explanation here)
+// The original code changed count directly using count++.
+// React state should not be mutated directly.
+// Using the setter with a functional update creates a new state value,
+// allowing React to detect the change and re-render the component.
