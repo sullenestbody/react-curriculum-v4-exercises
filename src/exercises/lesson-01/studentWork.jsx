@@ -1,12 +1,29 @@
-//Lesson-01 Introduction to React
-//Exercise: Build an "About Me" Component in this file
-
 export default function StudentWork() {
-  //add variables here
+  const name = 'Xavier';
+  const age = 31;
+  const hobbies = [
+    'Playing and modding video games',
+    'Learning web development',
+    'Practicing martial arts',
+    'Cooking',
+  ];
+
   return (
     <div>
-      {/* add JSX here */}
-      <p> Student output will go here </p>
+      <h1>About Me</h1>
+
+      <p>
+        My name is {name}. I am {age} years old, and I am learning React through
+        Code the Dream.
+      </p>
+
+      <h2>My Hobbies and Interests</h2>
+
+      <ul>
+        {hobbies.map((hobby) => (
+          <li key={hobby}>{hobby}</li>
+        ))}
+      </ul>
     </div>
   );
 }
