@@ -1,10 +1,10 @@
-// TOPIC: Choose the correct tool: useRef vs useState
-// TASK: Make sure it updates the text *without* triggering a re-render
+import { useState } from 'react';
+
 export default function FindCorrectHook() {
-  let clickCount = 0; // ← incorrect implementation
+  const [clickCount, setClickCount] = useState(0);
 
   function handleClick() {
-    clickCount++;
+    setClickCount((previousCount) => previousCount + 1);
   }
 
   return (
@@ -14,3 +14,8 @@ export default function FindCorrectHook() {
     </div>
   );
 }
+
+// Explanation:
+// useState is the correct hook because clickCount is displayed in the UI.
+// Updating state triggers a re-render so the new count appears on the button.
+// A ref could preserve a value, but changing it would not update the text.
