@@ -7,9 +7,10 @@ import styles from '../StudentWork.module.css';
 export function QuestionItem({ question }) {
   //HINT: use these with controlled form
   const [workingText, setWorkingText] = useState(question.question);
-  const { dispatch } = useContext(SurveyContext);
-
-  // Helper function to convert type to title case
+  const { state, dispatch } = useContext(SurveyContext);
+  const isEditing = state.ui.editingQuestionId === question.id;
+  const [editingOptionIndex, setEditingOptionIndex] = useState(null);
+  const [optionWorkingText, setOptionWorkingText] = useState('');
   const formatQuestionType = (type) => {
     return type
       .split('-')
@@ -17,24 +18,89 @@ export function QuestionItem({ question }) {
       .join('-');
   };
 
-  // TODO: Students will add edit functionality here
+  const handleAddOption = () => {
+    const optionText = window.prompt('Enter a new option:');
+
+    if (optionText) {
+      dispatch({
+        type: 'ADD_OPTION_TO_QUESTION',
+        payload: {
+          questionId: question.id,
+          optionText,
+        },
+      });
+    }
+  };
+
   const handleEdit = () => {
-    console.log('TODO: Implement edit functionality');
-    // Hint: Use SET_EDITING_QUESTION action
+    dispatch({
+      type: 'SET_EDITING_QUESTION',
+      payload: {
+        questionId: isEditing ? null : question.id,
+      },
+    });
+
+    setWorkingText(question.question);
   };
 
-  // TODO: Students will add save functionality here
   const handleSave = () => {
-    console.log('TODO: Implement save functionality');
-    // Hint: Use UPDATE_QUESTION_TEXT action with workingText
+    dispatch({
+      type: 'UPDATE_QUESTION_TEXT',
+      payload: {
+        id: question.id,
+        newText: workingText,
+      },
+    });
+
+    dispatch({
+      type: 'SET_EDITING_QUESTION',
+      payload: {
+        questionId: null,
+      },
+    });
   };
 
-  // TODO: Students will add delete functionality here
   const handleDelete = () => {
-    console.log('TODO: Implement delete functionality');
-    // Hint: Show confirmation dialog, then use DELETE_QUESTION action
+    const shouldDelete = window.confirm(
+      'Are you sure you want to delete this question?'
+    );
+
+    if (shouldDelete) {
+      dispatch({
+        type: 'DELETE_QUESTION',
+        payload: {
+          id: question.id,
+        },
+      });
+    }
+  };
+  const handleEditOption = (index) => {
+    setEditingOptionIndex(index);
+    setOptionWorkingText(question.options[index]);
+  };
+  const handleSaveOption = () => {
+    dispatch({
+      type: 'UPDATE_OPTION_TEXT',
+      payload: {
+        questionId: question.id,
+        optionIndex: editingOptionIndex,
+        newText: optionWorkingText,
+      },
+    });
+
+    setEditingOptionIndex(null);
+    setOptionWorkingText('');
   };
 
+  const handleDeleteOption = (index) => {
+    dispatch({
+      type: 'DELETE_OPTION_FROM_QUESTION',
+      payload: {
+        questionId: question.id,
+        optionIndex: index,
+      },
+    });
+  };
   return (
     <div className={styles['question-item']}>
       <div className={styles['question-header']}>
@@ -44,17 +110,29 @@ export function QuestionItem({ question }) {
         <div className={styles['question-actions']}>
           {/* TODO: Students add Edit and Delete buttons here */}
           <button className={styles['edit-btn']} onClick={handleEdit}>
-            Edit (TODO)
+            {isEditing ? 'Cancel' : 'Edit'}
           </button>
           <button className={styles['delete-btn']} onClick={handleDelete}>
-            Delete (TODO)
+            Delete
           </button>
         </div>
       </div>
 
-      {/* TODO: Students will add conditional controlled form to edit question here */}
       <div className={styles['question-content']}>
-        <h3>{question.question}</h3>
+        {isEditing ? (
+          <>
+            <input
+              className={styles['question-input']}
+              value={workingText}
+              onChange={(e) => setWorkingText(e.target.value)}
+            />
+            <button className={styles['save-btn']} onClick={handleSave}>
+              Save
+            </button>
+          </>
+        ) : (
+          <h3>{question.question}</h3>
+        )}
       </div>
 
       {question.type === QUESTION_TYPES.MULTIPLE_CHOICE && (
@@ -63,10 +141,49 @@ export function QuestionItem({ question }) {
           <ul>
             {question.options.map((option, index) => (
               <li key={index} className={styles['option-item']}>
-                <span className={styles['option-text']}>{option}</span>
+                {editingOptionIndex === index ? (
+                  <>
+                    <input
+                      className={styles['option-input']}
+                      value={optionWorkingText}
+                      onChange={(e) => setOptionWorkingText(e.target.value)}
+                    />
+                    <button
+                      className={styles['option-edit-btn']}
+                      onClick={handleSaveOption}
+                    >
+                      Save
+                    </button>
+                  </>
+                ) : (
+                  <span className={styles['option-text']}>{option}</span>
+                )}
+
+                <div className={styles['option-actions']}>
+                  <button
+                    className={styles['option-edit-btn']}
+                    onClick={() => handleEditOption(index)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className={styles['option-delete-btn']}
+                    onClick={() => handleDeleteOption(index)}
+                    disabled={question.options.length <= 2}
+                  >
+                    Delete
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
+          <button
+            className={styles['add-option-btn']}
+            onClick={handleAddOption}
+          >
+            + Add Option
+          </button>
         </div>
       )}
     </div>
